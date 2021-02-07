@@ -1,3 +1,5 @@
+import unicodedata
+
 from zeep.client import Client as ZeepClient, Settings as ZeepSettings
 from zeep.exceptions import Fault
 
@@ -10,6 +12,17 @@ class Client:
         self.sympa_url = sympa_url
         self.zeep = ZeepClient(sympa_url + "/wsdl", settings=ZeepSettings(strict=False))
         self.cookie = None
+
+    @staticmethod
+    def normalize(string):
+        """
+        Normalizes a string: removes most diacritics and ignore non-ASCII characters
+        """
+        return ''.join(
+            char for char in unicodedata.normalize('NFKD', string.replace('æ', 'ae').replace('œ', 'oe'))
+            if all(not unicodedata.category(char).startswith(cat)
+                   for cat in {'M', 'Pc', 'Pe', 'Pf', 'Pi', 'Po', 'Ps', 'Z', 'C'})) \
+            .encode('ascii', 'ignore').decode('ascii')
 
     def login(self, email: str, password: str) -> None:
         """
@@ -139,6 +152,10 @@ class Client:
             raise ValueError(f"Topic '{topic}' does not exist.")
         if template not in TEMPLATES and not use_custom_template:
             raise ValueError(f"Template '{template}' does not exist.")
+
+        subject = Client.normalize(subject)
+        description = Client.normalize(description)
+
         try:
             result = self.zeep.service.createList(list_name, subject, template, description, topic)
             return result._raw_elements[0].text == "true"
@@ -171,6 +188,8 @@ class Client:
         Subscribe the user with the given email to the given mailing list.
         If the quiet mode is enabled, the user won't receive a notification that they got subscribed.
         """
+        name = Client.normalize(name)
+
         try:
             result = self.zeep.service.add(list_address, email, name, quiet)
             return result._raw_elements[0].text == "true"
