@@ -21,7 +21,7 @@ class Client:
         return ''.join(
             char for char in unicodedata.normalize('NFKD', string.replace('æ', 'ae').replace('œ', 'oe'))
             if all(not unicodedata.category(char).startswith(cat)
-                   for cat in {'M', 'Pc', 'Pe', 'Pf', 'Pi', 'Po', 'Ps', 'Z', 'C'})) \
+                   for cat in {'M', 'Pc', 'Pe', 'Pf', 'Pi', 'Po', 'Ps', 'Z', 'Zs', 'C'})) \
             .encode('ascii', 'ignore').decode('ascii')
 
     def login(self, email: str, password: str) -> None:

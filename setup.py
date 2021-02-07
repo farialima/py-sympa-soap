@@ -7,7 +7,7 @@ with open("README.rst") as fh:
 
 setup(
     name="sympasoap",
-    version="1.1.0",
+    version="1.1.1",
     description="A simple Python Sympa API",
     long_description=long_description,
     author="Yohann D'ANELLO",
