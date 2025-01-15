@@ -10,8 +10,9 @@ setup(
     version="1.1.3",
     description="A simple Python Sympa API",
     long_description=long_description,
+    long_description_content_type="text/x-rst",
     author="Emmy D'Anello",
-    author_email="yohann.danello@animath.fr",
+    author_email="emmy.danello@animath.fr",
     url="https://gitlab.com/animath/si/py-sympa-soap",
     python_requires=">=3.6",
     install_requires=[
