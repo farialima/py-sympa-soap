@@ -29,9 +29,12 @@ class Client:
         Login into the API. Set a cookie for future connexions.
         """
         result = self.zeep.service.login(email, password)
-        element = result._raw_elements[0]
-        self.cookie = element.text
-        self.zeep.settings.extra_http_headers = [("Cookie", f"sympa_session={element.text}")]
+        if type(result) == str:
+            self.cookie = element
+        else:
+            element = result._raw_elements[0]
+            self.cookie = element.text
+        self.zeep.settings.extra_http_headers = [("Cookie", f"sympa_session={self.cookie}")]
         if self.check_cookie() != email:
             # FIXME Better exception
             raise Exception("Unknown error: given cookie is invalid")
