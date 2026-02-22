@@ -215,3 +215,42 @@ class Client:
                             f"Maybe the user is already a member?", e)
             else:
                 return False
+
+    def which(self, email=None) -> list:
+        """
+        Which list the user is subscribed to
+        """
+        try:
+            result = self.zeep.service.which(email)._value_1
+            return result
+        except Fault as e:
+            if raise_error:
+                raise Fault("An error occured while listing lists for user ", e)
+            else:
+                return False
+
+    def complexWhich(self, email=None) -> list:
+        """
+        Which list the user is subscribed to
+        """
+        try:
+            result = self.zeep.service.complexWhich(email)
+            return result
+        except Fault as e:
+            if raise_error:
+                raise Fault("An error occured while listing lists for user ", e)
+            else:
+                return False
+
+    def move_user(self, current_email: str, email: str, raise_error: bool = True) -> bool:
+        """
+        Change the email
+        """
+        try:
+            result = self.zeep.service.moveUser(current_email, email)
+            return result._raw_elements[0].text == "true"
+        except Fault as e:
+            if raise_error:
+                raise Fault("An error occured while changing email ", e)
+            else:
+                return False
